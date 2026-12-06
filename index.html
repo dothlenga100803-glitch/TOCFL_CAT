@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOCFL CAT - Hệ Thống Thi Thử Thích Ứng Năng Lực Hoa Ngữ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .zh-text {
+            font-family: 'Noto Sans SC', sans-serif;
+            line-height: 1.8;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-500 text-blue-950 font-bold px-2.5 py-1 rounded text-sm tracking-wider">TOCFL CAT</div>
+                <h1 class="font-bold text-lg sm:text-xl tracking-tight zh-text">华语文能力测验 (Đọc Hiểu - Giản Thể)</h1>
+            </div>
+            <div id="header-status" class="hidden flex items-center space-x-4 text-sm">
+                <div class="bg-blue-800 px-3 py-1 rounded-full border border-blue-700">
+                    Câu: <span id="q-counter" class="font-bold text-amber-400">1</span> / ~35-40
+                </div>
+                <div class="bg-blue-800 px-3 py-1 rounded-full border border-blue-700 flex items-center space-x-1">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="timer" class="font-mono font-bold">60:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+
+        <!-- Screen 1: Intro & Instructions -->
+        <div id="screen-intro" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 max-w-3xl mx-auto w-full">
+            <div class="text-center mb-8">
+                <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-2">Mô Phỏng Thuật Toán Thích Ứng (IRT CAT)</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Kỳ Thi Năng Lực Hoa Ngữ Đài Loan (TOCFL)</h2>
+                <p class="text-slate-500 mt-2">Phiên bản Giản thể • Đánh giá tự động từ Band A (A1-A2) đến Band C (C1-C2)</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 mb-6 space-y-3 text-sm text-slate-700">
+                <h3 class="font-bold text-slate-900 text-base flex items-center">
+                    <svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Cơ chế hoạt động của bài thi CAT (Giống thi thật tại Việt Nam):
+                </h3>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Thích ứng độ khó (Adaptive):</strong> Hệ thống bắt đầu ở mức trung bình (Band B1). Nếu bạn trả lời <strong>ĐÚNG</strong>, câu tiếp theo sẽ tự động tăng độ khó (tiến lên B2, C1, C2). Nếu trả lời <strong>SAI</strong>, độ khó sẽ giảm xuống (lùi về A2, A1) để tìm điểm cân bằng.</li>
+                    <li><strong>Số lượng câu hỏi linh hoạt (35 - 40 câu):</strong> Không cố định 50 câu như thi giấy. Khi thuật toán đo lường được chính xác năng lực &theta; của bạn (Sai số chuẩn SE &le; 0.34 sau tối thiểu 35 câu), hệ thống sẽ <strong>tự động dừng bài thi</strong>.</li>
+                    <li><strong>Chấm điểm chuẩn Scale 700:</strong> Quy đổi trực tiếp ra điểm số theo công thức <code class="bg-slate-200 px-1.5 py-0.5 rounded text-blue-900 font-semibold">Scale = 500 + 50 &times; &theta;</code> và xếp hạng từ <em>Novice 1</em> đến <em>TOCFL 6 (C2)</em>.</li>
+                    <li><strong>Lưu ý:</strong> Trong bài thi CAT, bạn <strong>không thể quay lại</strong> câu hỏi trước đó sau khi đã xác nhận đáp án.</li>
+                </ul>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Chọn chế độ hiển thị thuật toán (Dành cho người ôn luyện):</label>
+                <div class="flex items-center space-x-3">
+                    <input type="checkbox" id="toggle-debug" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    <label for="toggle-debug" class="text-sm text-slate-600">Hiển thị thanh đo năng lực (&theta;) và mức độ câu hỏi trực tiếp trong lúc thi</label>
+                </div>
+            </div>
+
+            <button onclick="startExam()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-4 px-6 rounded-xl shadow-md transition duration-200 flex items-center justify-center space-x-2 text-lg">
+                <span>Bắt Đầu Làm Bài Thi</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+        </div>
+
+        <!-- Screen 2: Active Exam Interface -->
+        <div id="screen-exam" class="hidden w-full space-y-4">
+            
+            <!-- Real-time CAT Telemetry Bar (Optional) -->
+            <div id="telemetry-bar" class="bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm flex flex-wrap justify-between items-center gap-2 shadow">
+                <div class="flex items-center space-x-4">
+                    <span>Độ khó câu hiện tại (b): <strong id="tel-diff" class="text-amber-400">0.00</strong> (<span id="tel-band" class="text-emerald-400 font-semibold">Band B1</span>)</span>
+                    <span class="hidden sm:inline">|</span>
+                    <span>Năng lực ước tính (&theta;): <strong id="tel-theta" class="text-sky-400">0.00</strong></span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span>Điểm tạm tính: <strong id="tel-score" class="text-white">500</strong></span>
+                    <span>Độ hội tụ (SE): <strong id="tel-se" class="text-rose-400">1.00</strong></span>
+                </div>
+            </div>
+
+            <!-- Question Workspace -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[460px]">
+                
+                <!-- Left Column: Passage / Visual / Context -->
+                <div id="passage-panel" class="lg:col-span-6 bg-slate-50 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-center">
+                    <div class="mb-3 flex items-center justify-between">
+                        <span id="q-type-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-blue-100 text-blue-800">Đọc hiểu đoạn văn</span>
+                        <span id="q-source-badge" class="text-xs text-slate-400 font-medium">Nguồn: Đề chuẩn TOCFL</span>
+                    </div>
+                    <div id="passage-content" class="zh-text text-lg sm:text-xl text-slate-800 space-y-4 leading-relaxed">
+                        <!-- Passage or Visual SVG injected here -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Question & Options -->
+                <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="text-sm font-semibold text-slate-400 mb-2">Câu hỏi số <span id="q-num-display">1</span>:</div>
+                        <h3 id="question-text" class="zh-text text-xl sm:text-2xl font-bold text-slate-900 mb-6">
+                            <!-- Question prompt injected here -->
+                        </h3>
+
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options injected here -->
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs text-slate-400 italic">* Chọn đáp án và nhấn Xác nhận để hệ thống tính toán câu tiếp theo</span>
+                        <button id="btn-submit" onclick="submitAnswer()" disabled class="bg-blue-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow transition duration-200">
+                            Xác Nhận
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 3: Results & Diagnostic Report -->
+        <div id="screen-result" class="hidden bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-10 max-w-4xl mx-auto w-full">
+            <div class="text-center border-b border-slate-200 pb-6 mb-6">
+                <div id="stop-reason-badge" class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                    Hệ thống đã đo lường chính xác năng lực và tự động kết thúc bài thi
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Kết Quả Đánh Giá Năng Lực TOCFL CAT</h2>
+                <p class="text-slate-500 text-sm mt-1">Báo cáo phân tích theo chuẩn Ủy ban Công tác Thúc đẩy Kỳ thi Năng lực Hoa ngữ (SC-TOP)</p>
+            </div>
+
+            <!-- Score Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="bg-blue-950 text-white rounded-2xl p-6 text-center shadow-md flex flex-col justify-center">
+                    <div class="text-xs uppercase tracking-wider text-blue-300 font-semibold mb-1">Điểm Đọc Hiểu (Scale 700)</div>
+                    <div id="res-scale-score" class="text-5xl font-extrabold text-amber-400 my-1">540</div>
+                    <div class="text-xs text-blue-200">Theta (&theta;): <span id="res-theta" class="font-mono font-bold">+0.80</span></div>
+                </div>
+
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6 text-center flex flex-col justify-center">
+                    <div class="text-xs uppercase tracking-wider text-blue-700 font-semibold mb-1">Cấp Độ Đạt Được</div>
+                    <div id="res-level-name" class="text-2xl sm:text-3xl font-extrabold text-blue-900 my-1">TOCFL 3 (B1)</div>
+                    <div id="res-zh-name" class="zh-text text-base font-bold text-indigo-700">进阶级 (Tiến Giai Cấp)</div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center flex flex-col justify-center">
+                    <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">Thống Kê Làm Bài</div>
+                    <div class="text-2xl font-bold text-slate-800 my-1"><span id="res-correct">24</span> / <span id="res-total">36</span> câu đúng</div>
+                    <div class="text-xs text-slate-500">Độ chính xác: <span id="res-accuracy" class="font-bold text-slate-700">66.7%</span></div>
+                </div>
+            </div>
+
+            <!-- Application / Scholarship Recommendation based on Table 1 -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-8">
+                <h4 class="font-bold text-amber-900 text-sm uppercase tracking-wide mb-1">Giá trị ứng dụng Du học / Việc làm (Theo chuẩn bảng quy đổi):</h4>
+                <p id="res-application" class="text-amber-950 font-medium text-base">Hệ Đại học chính quy & Học bổng trường</p>
+            </div>
+
+            <!-- Adaptive Trajectory Chart (SVG) -->
+            <div class="mb-8">
+                <h3 class="font-bold text-slate-800 text-base mb-3">Biểu Đồ Biến Thiên Năng Lực (&theta;) &amp; Độ Khó Câu Hỏi Qua Từng Bước:</h3>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto">
+                    <svg id="trajectory-chart" class="w-full h-56 min-w-[500px]" viewBox="0 0 600 200"></svg>
+                    <div class="flex justify-center space-x-6 text-xs text-slate-600 mt-2">
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block mr-1.5"></span> Năng lực ước tính (&theta;)</span>
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block mr-1.5"></span> Trả lời Đúng</span>
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block mr-1.5"></span> Trả lời Sai</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reference Table (From user's image) -->
+            <div class="mb-8 overflow-x-auto">
+                <h3 class="font-bold text-slate-800 text-base mb-3">Bảng Đối Chiếu Thang Điểm Đọc Hiểu TOCFL CAT:</h3>
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                            <th class="p-2.5 font-bold">Cấp độ</th>
+                            <th class="p-2.5 font-bold">CEFR</th>
+                            <th class="p-2.5 font-bold">Tên Tiếng Hoa</th>
+                            <th class="p-2.5 font-bold">Điểm Đọc Tối Thiểu</th>
+                            <th class="p-2.5 font-bold">Ứng dụng Du học / Việc làm</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reference-table-body" class="divide-y divide-slate-200">
+                        <!-- Populated dynamically and highlights user's tier -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="location.reload()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-8 rounded-xl shadow transition">
+                    Thi Lại Bài Mới
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ============================================================================
+        // 1. NGÂN HÀNG CÂU HỎI TỪ 3 BỘ ĐỀ (BAND A, B, C) ĐÃ ĐƯỢC CHUẨN HÓA ĐỘ KHÓ (b)
+        // Thang độ khó IRT (b):
+        // -3.0 đến -1.5: Band A1 (TOCFL 1)
+        // -1.5 đến -0.3: Band A2 (TOCFL 2)
+        // -0.3 đến +0.8: Band B1 (TOCFL 3)
+        // +0.8 đến +1.8: Band B2 (TOCFL 4)
+        // +1.8 đến +2.8: Band C1 (TOCFL 5)
+        // +2.8 đến +3.8: Band C2 (TOCFL 6)
+        // ============================================================================
+        const questionBank = [
+            // --- BAND A1 (b: -2.8 to -1.6) ---
+            {
+                id: "A_08", band: "A1", b: -2.7, type: "Đọc hiểu tình huống",
+                passage: `<div class="bg-white p-4 rounded-xl border border-slate-200 text-center">
+                            <div class="inline-block bg-slate-900 text-emerald-400 font-mono text-3xl px-4 py-2 rounded-lg mb-2">06:30</div>
+                            <p class="text-sm text-slate-600">🖼️ Tình huống: Một người đàn ông vừa thức dậy trên giường, đồng hồ điện tử chỉ 06:30.</p>
+                          </div>`,
+                question: "哪一句话符合这个情况？",
+                options: [
+                    "(A) 他五点半就起床了。",
+                    "(B) 他平常六点起床，今天晚了半小时。",
+                    "(C) 他每天早上六点半去睡觉。"
+                ],
+                answer: 1
+            },
+            {
+                id: "A_21", band: "A1", b: -2.5, type: "Đọc hiểu biển báo / nhãn",
+                passage: `<div class="bg-amber-50 p-5 rounded-xl border-2 border-amber-300 text-center font-bold text-xl space-y-2">
+                            <p>一天吃三次</p>
+                            <p>吃饭以后吃</p>
+                            <p>一次吃两粒</p>
+                          </div>`,
+                question: "根据上面的药袋说明，下面哪一个是对的？",
+                options: [
+                    "(A) 一天吃三粒。",
+                    "(B) 三天吃一次。",
+                    "(C) 先吃饭再吃药。"
+                ],
+                answer: 2
+            },
+            {
+                id: "A_20", band: "A1", b: -2.3, type: "Đọc hiểu biển báo",
+                passage: `<div class="bg-white p-6 rounded-xl border-2 border-slate-800 text-center max-w-xs mx-auto shadow-sm">
+                            <div class="text-2xl font-extrabold text-rose-600">9:00 ~ 12:00</div>
+                            <div class="text-xl font-bold text-slate-800 mt-1">休息</div>
+                          </div>`,
+                question: "这家小吃店门口挂着这个牌子，意思是什么？",
+                options: [
+                    "(A) 小吃店九点以前休息。",
+                    "(B) 小吃店十二点开始休息。",
+                    "(C) 十二点以后可以去小吃店吃饭。"
+                ],
+                answer: 2
+            },
+            {
+                id: "A_22", band: "A1", b: -2.1, type: "Đọc hiểu bảng giá",
+                passage: `<div class="bg-white p-4 rounded-xl border border-slate-300 max-w-sm mx-auto">
+                            <div class="bg-slate-800 text-white text-center font-bold py-1.5 rounded-t">电影院 A厅 时刻表</div>
+                            <table class="w-full text-center border-collapse border border-slate-300 text-base">
+                                <tr class="border-b"><td class="p-2 border-r">10:00~11:50</td><td class="p-2 font-bold text-blue-700">190 元</td></tr>
+                                <tr class="border-b"><td class="p-2 border-r">12:00~13:50</td><td class="p-2 font-bold text-blue-700">250 元</td></tr>
+                                <tr><td class="p-2 border-r">14:00~15:50</td><td class="p-2 font-bold text-blue-700">250 元</td></tr>
+                            </table>
+                          </div>`,
+                question: "关于这个电影院的票价，下面哪一个是对的？",
+                options: [
+                    "(A) 中午以后买票比较贵。",
+                    "(B) 上午买两张票要500元。",
+                    "(C) 想看电影要中午以后才行。"
+                ],
+                answer: 0
+            },
+            {
+                id: "A_31", band: "A1", b: -1.9, type: "Điền từ vào chỗ trống",
+                passage: `<p>客厅的沙发上坐着一个小女孩，她的眼睛近视，所以（ 31 ）着眼镜在看书。她一边看书，一边用筷子吃面。她的旁边有一只狗正在睡觉。</p>`,
+                question: "请选择最适合填入（ 31 ）的词语：",
+                options: [
+                    "(A) 穿",
+                    "(B) 带",
+                    "(C) 戴"
+                ],
+                answer: 2
+            },
+            {
+                id: "A_29", band: "A1", b: -1.7, type: "Đọc hiểu thông báo",
+                passage: `<div class="bg-blue-50 p-5 rounded-xl border border-blue-200 space-y-2">
+                            <div class="font-bold text-lg text-blue-900 underline">学中文不用钱！</div>
+                            <p>你好，我叫李天明。</p>
+                            <p>我是台北人，想学英文！</p>
+                            <p>如果你想学中文，可以找我！</p>
+                            <p class="text-sm text-slate-600">电话：0987-654-321</p>
+                          </div>`,
+                question: "关于这张广告，下面哪一个是对的？",
+                options: [
+                    "(A) 李天明教台北人英文。",
+                    "(B) 李天明要找外国人学英文。",
+                    "(C) 李天明觉得学中文很便宜。"
+                ],
+                answer: 1
+            },
+
+            // --- BAND A2 (b: -1.5 to -0.4) ---
+            {
+                id: "A_30", band: "A2", b: -1.4, type: "Đọc hiểu quảng cáo",
+                passage: `<div class="bg-emerald-50 p-5 rounded-xl border border-emerald-200 space-y-2 text-base">
+                            <div class="font-bold text-emerald-900 text-lg">中天旅行公司</div>
+                            <p>韩国的冬天又漂亮又好玩，请大家一起到韩国去滑雪！</p>
+                            <p>• 一个人只要 <strong>19999元</strong></p>
+                            <p>• 两个人一起来，一个人可以便宜 <strong>500元</strong></p>
+                            <p>• 三个人一起来，一个人可以便宜 <strong>1000元</strong>，再送你好喝的红茶一盒</p>
+                          </div>`,
+                question: "根据这个广告，下面哪一个是对的？",
+                options: [
+                    "(A) 两个人一起去，就有红茶可以喝。",
+                    "(B) 一个人不到两万就可以去韩国旅行。",
+                    "(C) 三个人一起去的话，一共可以少给1000元。"
+                ],
+                answer: 1
+            },
+            {
+                id: "A_41", band: "A2", b: -1.2, type: "Điền câu vào đoạn văn",
+                passage: `<p>昨天晚上我觉得很不舒服，（ 41 ），所以很早就睡觉了。今天早上起来，更不舒服了。我去看病，医生说我感冒了，给了我一些药，还告诉我多休息、多喝水，才会快点好。</p>`,
+                question: "请选择最适合填入（ 41 ）的句子：",
+                options: [
+                    "(A) 觉得很舒服",
+                    "(B) 头有点儿痛",
+                    "(C) 很容易生病",
+                    "(D) 多注意自己的身体"
+                ],
+                answer: 1
+            },
+            {
+                id: "A_46", band: "A2", b: -1.0, type: "Đọc hiểu đoạn văn ngắn",
+                passage: `<p>曾有一项调查发现，很多员工生病的时候不敢请假，因为他们担心老板会不高兴，觉得他们没有责任感。有人认为，员工会这么想是公司的责任。一个好的公司应该能照顾员工，而不是让他们拿健康去换钱。因此，让员工有幸福感，应该是未来企业努力的方向。</p>`,
+                question: "这篇文章说了什么内容？",
+                options: [
+                    "(A) 老板应该给员工多一点儿假",
+                    "(B) 常关心别人的人更有责任感",
+                    "(C) 对公司有意见要勇敢说出来",
+                    "(D) 照顾身体比认真工作更重要"
+                ],
+                answer: 3
+            },
+            {
+                id: "A_48", band: "A2", b: -0.8, type: "Đọc hiểu câu chuyện",
+                passage: `<p>从前有一个地方很久都不下雨，人们不管怎么求雨都没有用。有一次，他们从很远的地方，请来一位有智慧的老人，希望他可以帮帮忙。老人在附近走了走、看了看，然后告诉他们，请盖一间小屋，让他住进去三天，三天当中，他任何人都不见。结果，三天后真的下雨了。大家都问他是怎么做到的，他只回答，只要自己的心安静了，外面就安静了，所以下雨了。</p>`,
+                question: "这个故事告诉了我们什么事？",
+                options: [
+                    "(A) 先照顾自己，才能帮助别人",
+                    "(B) 想改变环境，就先改变心情",
+                    "(C) 年轻人应该要学会尊敬老人",
+                    "(D) 聪明的人知道什么时候下雨"
+                ],
+                answer: 1
+            },
+            {
+                id: "A_49", band: "A2", b: -0.6, type: "Đọc hiểu đoạn văn ngắn",
+                passage: `<p>说到钱，每个人对它的想法、使用方式和重视程度都不一样。有人说：「钱是没有性格的，它在谁的手上就像谁」。这句话说得很有道理，人们因为对钱的看法不同，而选择不同的生活方式。比方说，有的人喜欢看到银行里的数字不断增加，所以每天努力工作，很少花钱；有的人觉得钱只要够用就好，不必太在意工作，因为「自己的时间」，也是一种看不到的「钱」。</p>`,
+                question: "这段话说了下面哪件事？",
+                options: [
+                    "(A) 钱比什么都重要",
+                    "(B) 钱可以解决所有事情",
+                    "(C) 人人有自己对钱的看法",
+                    "(D) 钱得放在银行里才有价值"
+                ],
+                answer: 2
+            },
+            {
+                id: "A_50", band: "A2", b: -0.45, type: "Đọc hiểu đoạn văn ngắn",
+                passage: `<p>以前，电影院的门口常常出现一个牌子，要观众别带外面买的食物进去，如果想吃东西，只能买电影院里卖的食物。后来，新闻说，观众其实可以拒绝配合这些电影院的规矩。说到这个问题，我认为，电影院的要求不是没有道理，因为电影结束以后，他们还得打扫那些垃圾。其次，如果有人带了一些有奇怪味道的食物进电影院，也很容易影响其他看电影的人。</p>`,
+                question: "作者对在电影院里吃东西的行为怎么看？",
+                options: [
+                    "(A) 应该要避免吃有特别味道的东西",
+                    "(B) 觉得吃什么东西都是个人的自由",
+                    "(C) 认为电影院的要求没有任何道理",
+                    "(D) 看电影的人都有责任要打扫垃圾"
+                ],
+                answer: 0
+            },
+
+            // --- BAND B1 (b: -0.3 to +0.8) ---
+            {
+                id: "B_01", band: "B1", b: -0.2, type: "Điền từ vào đoạn văn",
+                passage: `<p>昨晚张太太的肚子很痛，感觉小孩快要生出来了，所以她（ 1 ）送进了医院。张先生也陪张太太到医院去，他又高兴又紧张，因为他就要当爸爸了。</p>`,
+                question: "请选择最适合填入（ 1 ）的词语：",
+                options: [
+                    "(A) 把",
+                    "(B) 能",
+                    "(C) 被",
+                    "(D) 会"
+                ],
+                answer: 2
+            },
+            {
+                id: "B_11", band: "B1", b: 0.0, type: "Điền từ vào đoạn văn (Câu khởi đầu)",
+                passage: `<p>王小姐喜欢跳舞，她认为让身体随着音乐摆动不是一件困难的事，所以（ 11 ）是老人还是小孩，（ 11 ）可以将跳舞当作规律的运动。王小姐平时的工作压力很大，她利用跳舞，减轻自己的压力，忘掉工作上的不愉快。</p>`,
+                question: "请选择最适合填入（ 11 ）的关联词：",
+                options: [
+                    "(A) 不论…都…",
+                    "(B) 不但…也…",
+                    "(C) 虽然…但是…",
+                    "(D) 由于…因此…"
+                ],
+                answer: 0
+            },
+            {
+                id: "B_16", band: "B1", b: 0.15, type: "Đọc hiểu đoạn văn",
+                passage: `<p>上星期小明第一次到韩国旅游。他在那儿玩了五天四夜，其中一天，他去了韩国最高的山，那时候，山上下起了雪，他觉得这样的风景真美。大部分的时间，他坐电车到几个大城市去参观有名的地方，也吃了不少味道特别的韩国菜。小明觉得韩国很好玩，他打算学习韩国的语言，以后有机会的话，他想到韩国读书。</p>`,
+                question: "根据这段文章，下面哪一个是对的？",
+                options: [
+                    "(A) 小明已经去过韩国两次了",
+                    "(B) 小明想学习怎么做韩国菜",
+                    "(C) 小明觉得韩国不怎么好玩",
+                    "(D) 小明在韩国住了四个晚上"
+                ],
+                answer: 3
+            },
+            {
+                id: "B_17", band: "B1", b: 0.3, type: "Đọc hiểu đoạn văn",
+                passage: `<p>孩子，这是你改搭校车回家的第一天。妈妈没忘记你早上出门前，不停地告诉我搭校车是件很恐怖的事，那语气里充满了面对不确定的不安，更让妈妈觉得不忍心。然而我只是笑着看你，听你把所有预期中可怕的后果全部说完，然后笃定地告诉你：「这是你人生的另一个开始，你要学着去面对你自己的人生！」</p>`,
+                question: "在这段短文里，母亲面对孩子的不安时，态度怎么样？",
+                options: [
+                    "(A) 既害怕又不忍心",
+                    "(B) 不知道该怎么办",
+                    "(C) 觉得孩子很可怜",
+                    "(D) 鼓励孩子自己解决"
+                ],
+                answer: 3
+            },
+            {
+                id: "B_24", band: "B1", b: 0.45, type: "Đọc hiểu quảng cáo tổng hợp",
+                passage: `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-emerald-50 p-3 rounded border border-emerald-300">
+                                <div class="font-bold text-base">【卖】QBM Z22 笔记型电脑</div>
+                                <p>已使用一年，状况良好，$34000</p>
+                                <p>电洽：小陈 0920707687 (7:00PM后再打)</p>
+                            </div>
+                            <div class="bg-amber-50 p-3 rounded border border-amber-300">
+                                <div class="font-bold text-base">AKER 全新电脑</div>
+                                <p>配件全 便宜卖 • 台北大学 王先生</p>
+                                <p>电话：(02) 22330423</p>
+                            </div>
+                            <div class="bg-rose-50 p-3 rounded border border-rose-300">
+                                <div class="font-bold text-base">二手电脑桌</div>
+                                <p>价值九百五十元，请自己搬走</p>
+                                <p>来电：李小姐 (02) 88200817</p>
+                            </div>
+                            <div class="bg-sky-50 p-3 rounded border border-sky-300">
+                                <div class="font-bold text-base">我要买电脑</div>
+                                <p>越新越好，越小越好</p>
+                                <p>林先生 (02) 22114343</p>
+                            </div>
+                          </div>`,
+                question: "关于这四个广告，下面哪一个是对的？",
+                options: [
+                    "(A) 这四个广告都是卖电脑的",
+                    "(B) 小陈卖的电脑用了一年了",
+                    "(C) 李小姐的电脑要卖9500元",
+                    "(D) 早上九点可以打电话给小陈"
+                ],
+                answer: 1
+            },
+            {
+                id: "B_27", band: "B1", b: 0.6, type: "Đọc hiểu thư tín",
+                passage: `<div class="bg-white p-4 rounded-xl border border-slate-200 text-base space-y-2">
+                            <p>小美：</p>
+                            <p>最近好吗？我前两天收到你的信的时候，就想回信给你，可是我一忙就忘了。恭喜你考上研究所！以前你打算来美国念书，可是你在信里说你决定在国内念研究所，不出国了，我本来以为我们能在美国见面呢！</p>
+                            <p>我来美国已经快两年了，我很喜欢这里的学校生活。下星期五我们学校有一个晚会，真希望你也在。对了，听说你男朋友大忠毕业后找到了不错的工作，不知道他的新工作做得怎么样？请你替我向他问好。</p>
+                            <p class="text-right">明真 一月十三日</p>
+                          </div>`,
+                question: "关于这封信，下面哪一个不对？",
+                options: [
+                    "(A) 小美本来打算出国念书",
+                    "(B) 明真希望小美参加学校晚会",
+                    "(C) 明真先收到了一封小美寄来的信",
+                    "(D) 小美想知道大忠的工作做得好不好"
+                ],
+                answer: 3
+            },
+            {
+                id: "B_30", band: "B1", b: 0.75, type: "Đọc hiểu hướng dẫn sử dụng",
+                passage: `<div class="bg-slate-100 p-4 rounded-xl border border-slate-300 text-sm space-y-2">
+                            <div class="font-bold text-blue-900 text-base">【自助加油步骤说明】</div>
+                            <p>1. 按「F1」选择信用卡加油服务。</p>
+                            <p>2. 把信用卡放进卡片槽中，推到最里面，再拿回卡片。</p>
+                            <p>3. 听到「请拿起油枪加油」的时候，把油枪放入车子的油箱，然后按「开始」，就可以开始加油。</p>
+                            <p>4. 加完油以后，请把油枪挂回原来的地方。离开前，请记得拿发票。</p>
+                            <p class="text-rose-700 font-semibold">请注意：加油时，如果有问题，请通知加油站的服务人员。</p>
+                          </div>`,
+                question: "这个自助加油机要怎么使用？",
+                options: [
+                    "(A) 拿到发票以后再付钱",
+                    "(B) 加完油以后，才能拿回信用卡",
+                    "(C) 当机器有问题的时候，按「F1」",
+                    "(D) 油枪放入油箱后，再按「开始」"
+                ],
+                answer: 3
+            },
+
+            // --- BAND B2 (b: +0.85 to +1.8) ---
+            {
+                id: "B_35", band: "B2", b: 0.95, type: "Đọc hiểu Email",
+                passage: `<div class="bg-white p-4 rounded-xl border border-slate-300 text-sm space-y-2">
+                            <div class="border-b pb-2">
+                                <p><strong>寄件者：</strong>来来饭店 &lt;lailai@hotel.com&gt;</p>
+                                <p><strong>寄件日期：</strong>2009/12/21 7:10 PM</p>
+                                <p><strong>收件者：</strong>大卫</p>
+                            </div>
+                            <p>大卫，您好：</p>
+                            <p>不好意思！我们现在只有一个空的房间，这个房间刚好是可以睡四个人的大房间，你们愿意不愿意住这个大房间呢？这个大房间一个晚上 $3200元。如果你们接受的话，请在明天打电话到来来饭店。</p>
+                            <p>电话：02-87329516（早上8:00~晚上10:00）</p>
+                          </div>`,
+                question: "如果大卫想要住这家饭店，他可以在什么时候打电话给饭店？",
+                options: [
+                    "(A) 12/21 早上八点",
+                    "(B) 12/21 晚上十点",
+                    "(C) 12/22 早上七点",
+                    "(D) 12/22 晚上九点"
+                ],
+                answer: 3
+            },
+            {
+                id: "B_37", band: "B2", b: 1.1, type: "Đọc hiểu thông báo tuyển bài",
+                passage: `<p>你有什么有趣的经历可以告诉大家、和大家分享的？请写成三百字长度的故事寄来本社。必须是未经发表过的真实故事，内容必须是温馨的、励志的或是与各地风土人情有关的。来稿请附上真实姓名、地址、电话。故事一经本社采用登出，每篇稿酬三千元，版权归本社所有，若不获采用，恕不退还。</p>`,
+                question: "根据这段说明，下面哪一个正确？",
+                options: [
+                    "(A) 故事可以自编",
+                    "(B) 故事愈长，稿酬愈多",
+                    "(C) 如果被采用，版权不是作者的",
+                    "(D) 如果没被采用，就会退还给作者"
+                ],
+                answer: 2
+            },
+            {
+                id: "B_40", band: "B2", b: 1.25, type: "Đọc hiểu bài báo",
+                passage: `<p>信用卡虽然很方便，但是不小心的话，一下子就会花掉很多钱，所以现在还不了钱的人越来越多。像是奇美，她用信用卡买了太多东西，结果没办法还钱，所以必须同时做三份工作，把赚来的钱全部还给银行。会出现这样的问题，主要是因为使用信用卡的人常常没什么钱却买很多东西，而且还会不清楚自己花了多少钱；另一个原因是，现在的银行对使用者的要求越来越低，连没有工作的学生也能申请信用卡，对还钱的方式一开始也说得不清楚。</p>`,
+                question: "还不了信用卡费用的原因有很多，下面哪一个不是这段文章提到的原因？",
+                options: [
+                    "(A) 有些人有太多张信用卡",
+                    "(B) 银行没有把还钱方式说清楚",
+                    "(C) 有些人没注意自己花了很多钱",
+                    "(D) 有些人买了太多东西，钱却不够"
+                ],
+                answer: 0
+            },
+            {
+                id: "B_44", band: "B2", b: 1.4, type: "Đọc hiểu tâm lý học",
+                passage: `<p>许多专家都研究梦，他们相信如果我们了解自己的梦，就能了解自我。简单地说，梦让我们想起白天所错过的事物，有时候我们太忙而记不得许多在工作上或生活中所发生的事，做梦时，我们就会用不同的方式记忆这些事。比方说，人们梦见在重要的约会迟到，这可能是在提醒你某个约会即将到来，而你却忘了记下来。另外，有些人梦见牙齿掉了，这可能是因为他们开始感觉自己年纪越来越老。就深层的一面来说，梦可以告诉我们自己对于人与人之间关系的真正看法。</p>`,
+                question: "这篇文章主要在说什么？",
+                options: [
+                    "(A) 梦的分类方式",
+                    "(B) 做梦表示人睡不好",
+                    "(C) 影响做梦的大脑器官",
+                    "(D) 梦可以帮助人们了解自己"
+                ],
+                answer: 3
+            },
+            {
+                id: "B_47", band: "B2", b: 1.55, type: "Đọc hiểu nghị luận",
+                passage: `<p>事实上，每个人都有烦恼，可是为什么我们的脑袋里装了那么多烦恼？那是因为我们把事情看得太严重了，如果我们都能以平常心去看事情，去接受这个世界的好与坏，我们就会发现烦恼并没有什么了不起。解决烦恼的第一步，就是消除一切消极的想法；第二是积极参加各式各样的户外活动，多和别人聊天，向朋友诉说心事；最后则是维持正常的生活时间表，让生活规律，并且多利用时间运动。</p>`,
+                question: "这篇文章主要说明哪件事？",
+                options: [
+                    "(A) 如何消除烦恼",
+                    "(B) 人有哪些烦恼",
+                    "(C) 烦恼对健康的影响",
+                    "(D) 容易产生烦恼的原因"
+                ],
+                answer: 0
+            },
+            {
+                id: "B_50", band: "B2", b: 1.75, type: "Đọc hiểu xã hội - pháp luật",
+                passage: `<p>我的朋友老张买了份终身寿险、附加手术医疗保险。前年老张因白内障而动手术，事后向保险公司申请保险金，却被挡在门外。保险专员表示，手术医疗被保险人在接受手术治疗后，必须住在医院始能获得保险金，而张先生治疗白内障属于当天完成的手术，无法提供任何补助。老张对此忿忿不平，向保险事业发展中心申诉，却因不符条款要件而未获给付。我认为保险公司坚守合约条款，对，也不对。也许在「理」方面确实站得住脚，然而，站在「情」方面未免有失人情味、过于冷血。保险公司如能不拘泥于明文规定，我相信定能提升自身形象、创造双赢。</p>`,
+                question: "下列哪一个最适合做为本文标题？",
+                options: [
+                    "(A) 白纸黑字外的弹性空间",
+                    "(B) 小虾米吃大鲸鱼的成功案例",
+                    "(C) 上梁不正、下梁歪的实际案例",
+                    "(D) 第三者居中协调才能获得双赢"
+                ],
+                answer: 0
+            },
+
+            // --- BAND C1 (b: +1.85 to +2.8) ---
+            {
+                id: "C_03", band: "C1", b: 1.9, type: "Điền từ ngữ pháp cao cấp",
+                passage: `<p>从15世纪开始，欧洲便出现了手抄报纸，报导有关政治、战争、市场、船期等消息，尽管它突破了传统私人信件的形式，但传播的范围还很小，一直要等到印刷技术进步，报纸才（ 3 ）大量发行。报纸之所以普及，也跟近代商业的发展脱不了关系。</p>`,
+                question: "请选择最适合填入（ 3 ）的书面语词汇：",
+                options: [
+                    "(A) 得以",
+                    "(B) 加以",
+                    "(C) 予以",
+                    "(D) 足以"
+                ],
+                answer: 0
+            },
+            {
+                id: "C_14", band: "C1", b: 2.05, type: "Điền thành ngữ vào đoạn văn",
+                passage: `<p>每每回顾生命历程，总发现某些当年所遭遇的意外、经历的曲折，后来好像都转为一种能量和养分。而这些人、那些事在时间渐渐冲淡一切后，只留下了由欢笑与泪水交织而成的一股暖意。曾经的悔恨和不满仿佛都已（ 14 ）。</p>`,
+                question: "请选择最适合填入（ 14 ）的成语：",
+                options: [
+                    "(A) 香消玉殒",
+                    "(B) 云消雾散",
+                    "(C) 卷土重来",
+                    "(D) 魂飞魄散"
+                ],
+                answer: 1
+            },
+            {
+                id: "C_17", band: "C1", b: 2.2, type: "Đọc hiểu y tế & sức khỏe",
+                passage: `<p>在台湾，男人平均比女人少活约5岁。不过，男人并没有因此更加注意健康；就算生病了，也总是以「我很忙」、「没时间」为借口，不愿到医院就诊。专家指出，这是因为男性经常以「东西勉强可用就不必修理」的心态来面对健康问题，即使身体有小病痛也刻意忽略，害怕一去看医师就会发现许多毛病，或者就此必须终生吃药度日。寿命长短男女有别，这其中包含了许多如遗传或体质方面等先天因素。但许多专家认为，与其说这种差距与男性基因有关，倒不如说与男人对健康的态度有关。</p>`,
+                question: "专家认为男人比女人短命主要是因为什么？",
+                options: [
+                    "(A) 不重视健康",
+                    "(B) 与基因有关",
+                    "(C) 工作压力大",
+                    "(D) 抵抗力较弱"
+                ],
+                answer: 0
+            },
+            {
+                id: "C_20", band: "C1", b: 2.35, type: "Đọc hiểu tản văn triết lý",
+                passage: `<p>有一种鸟叫蜂鸟，是鸟类中最小的鸟，只有拇指大小。这种鸟嘴型细长，专吃花蜜和花上的小昆虫，产于南美洲，整日盘旋于仙人掌等几种花间，也许营养太单调，总也吃不大、飞不高。而有些人读书做学问的方式，和蜂鸟很相似。这些人爱读书，却不大会读书，往往成为书的奴仆，他们埋进书堆，一心只读自己的书，任天塌下来也不管。这些人埋头苦读，精神可嘉，本无可厚非，然而令人担心的是钻进象牙塔出不来。读书就像吃饭，不可偏食，印刷的书籍要读，人生这本大书更得读。</p>`,
+                question: "作者对于读书有什么看法？",
+                options: [
+                    "(A) 人生不必读很多书",
+                    "(B) 吃饭比读书更为重要",
+                    "(C) 读书不应受到世事干扰",
+                    "(D) 吸收知识不应该只限于书本"
+                ],
+                answer: 3
+            },
+            {
+                id: "C_22", band: "C1", b: 2.5, type: "Đọc hiểu môi trường",
+                passage: `<p>由于原始木材的长纤维较易展开且膨松，易于制造非常柔软的卫生纸，因此市面上出售的超柔软卫生纸大多来自原始森林，再加上纸浆制造过程会使用大量的化学药品，人们若经常使用这类卫生纸，得付出很大的环境成本。其实在欧洲及拉丁美洲，有不少厂商会以回收木材来制造卫生纸，但许多人仍认为用回收品做出的卫生纸品质差、硬如纸板、难以使用、甚至会损伤肌肤，其实这是一种迷思。</p>`,
+                question: "本文第二段所提到的「迷思」，指的是什么？",
+                options: [
+                    "(A) 使用卫生纸对人体有害",
+                    "(B) 使用卫生纸不会破坏环境",
+                    "(C) 用回收材料制作的卫生纸不好用",
+                    "(D) 来自欧洲或拉丁美洲的产品比较好"
+                ],
+                answer: 2
+            },
+            {
+                id: "C_27", band: "C1", b: 2.65, type: "Đọc hiểu khoa học tự nhiên",
+                passage: `<p>运动消耗的能量会随体型增大而减少，故一只五公吨重的大象走一公里路所消耗的能量，比一群总重五公吨的瞪羚走同样路程要少很多。此外，新陈代谢率也会随体型增大而降低。不过，长得巨大也是有害处的。因为大的动物吃得多，其总数自然有限。非洲的大象及犀牛数目，在人类猎捕之前也不过是以百万计；相对地，啮齿类动物的数量则不知有几十亿。此外，小动物钻地洞、上树、飞天等动作，庞然大物也很难望其项背。</p>`,
+                question: "最后一段从哪两个角度来比较大型动物和小型动物？",
+                options: [
+                    "(A) 数量及灵活度",
+                    "(B) 出生率及死亡率",
+                    "(C) 饮食和居住习惯",
+                    "(D) 猎食及逃生技巧"
+                ],
+                answer: 0
+            },
+
+            // --- BAND C2 (b: +2.85 to +3.8) ---
+            {
+                id: "C_31", band: "C2", b: 2.9, type: "Đọc hiểu quản trị kinh doanh",
+                passage: `<p>根据爱萨得商学院的报告，企业在发展过程中选择独立研发或联手开发，主要取决于产品本身的复杂度。开发简单的产品时，公司本身就能找出最佳的设计方向，考虑与其他企业合夥根本是多此一举；开发复杂度高的产品，如果和同业合作，可能由于细节繁多、理念差异过大，在研发或行销过程中经常产生歧见，反而大幅降低效率。至于个人电脑这一类复杂度居中的产品，寻求合作伙伴则有利于刺激灵感、分享创意，还可以一起进行市场调查、快速掌握消费动向。</p>`,
+                question: "根据本文，一家公司决定独立开发产品的好处，不包括下面哪一项？",
+                options: [
+                    "(A) 可以增加效率",
+                    "(B) 可以避免意见不合",
+                    "(C) 可以快速掌握市场状况",
+                    "(D) 适合开发较复杂的产品"
+                ],
+                answer: 2
+            },
+            {
+                id: "C_35", band: "C2", b: 3.1, type: "Đọc hiểu logic & cấu trúc văn bản",
+                passage: `<p>变速器的发明，让单车踩踏更有效率，也让人可以骑得更快。但是下坡时单车速度直逼汽、机车，其先天条件其实并不适合高速骑乘。<br><br><strong>【 I 】</strong>这些年来，单车越做越轻，轮胎越变越窄、胎面越来越趋于平滑。<strong>【 II 】</strong>照理说，以休闲为目的的一般民众不需追逐这种竞速车，遗憾的是，这偏偏是目前台湾单车市场的主流。<strong>【 III 】</strong>大家都想比轻、比快，车厂更是乐于提供各式装备、车型供消费者选择，想借此从中大捞一笔。<strong>【 IV 】</strong></p>`,
+                question: "如果要将「这种以比赛竞速为目的的单车，设计上其实与安全原则背道而驰。」这段话放入文中，哪个位置最合适？",
+                options: [
+                    "(A) I",
+                    "(B) II",
+                    "(C) III",
+                    "(D) IV"
+                ],
+                answer: 1
+            },
+            {
+                id: "C_38", band: "C2", b: 3.3, type: "Đọc hiểu tâm lý & triết học",
+                passage: `<p>《国家科学院期刊》一项调查结果发现，50%的快乐由快乐的设定点决定，生活条件只占10%，剩下的40%则取决于行动。换言之，快乐是由思维主导的。鲍教授也在书中举例，大脑重仅1.35公斤，占人体的比重很小，却指引全身动作，进而导引人生的发展。就像体重数十公斤的飞行员，却要驾驶重达数十万公斤的飞机，飞机虽沉重、力量强大，但只按飞行员导引的方向飞行。</p>`,
+                question: "鲍教授利用飞行员的例子来说明哪件事？",
+                options: [
+                    "(A) 快乐是有意识的选择",
+                    "(B) 快乐不应该分程度大小",
+                    "(C) 快乐的来源有半数取决于行动",
+                    "(D) 快乐所产生的力量是很强大的"
+                ],
+                answer: 0
+            },
+            {
+                id: "C_39", band: "C2", b: 3.5, type: "Đọc hiểu suy luận sâu",
+                passage: `<p>最近我依着鲍教授的建议，开始练习微笑，心中同时想着「我很快乐」，也似乎真找出了环境或生活中让自己快乐的事，看来此法确实值得大家一试。不过据我的实作经验显示，有件事得注意，就是千万别说出「我想要快乐」。一旦你这么说，等于承认自己是在不快乐的状态之下，反而容易弄巧成拙。</p>`,
+                question: "作者读完《祝你今年快乐》以后有什么心得？",
+                options: [
+                    "(A) 不应该将快乐当作一种奖赏",
+                    "(B) 得先承认自己不快乐的缘由",
+                    "(C) 别把寻找快乐经常挂在嘴边",
+                    "(D) 练习微笑对自己起不了作用"
+                ],
+                answer: 2
+            },
+            {
+                id: "C_42", band: "C2", b: 3.7, type: "Đọc hiểu kinh tế tài nguyên",
+                passage: `<p>「虚拟水」的概念进一步说明了「虚拟水」的交易模式，这对全球的贸易政策及水资源利用产生了重大影响。这项理论指出，气候潮湿地区的农业，多半会利用廉价的自然降雨，而非成本高昂的灌溉系统，因此能大幅降低农业的生产成本。这些地区可以通过农作物，将水资源「出口」到较为炎热干旱的国家。而气候向来干旱的国家，则可以「进口」需水量很大的农作物，纾缓国内水资源不足的压力。尽管台面上的交易只看得到农产品，实际上却包括了水资源的交换。</p>`,
+                question: "根据这段文字，关于虚拟水的交易模式，下面哪一个是对的？",
+                options: [
+                    "(A) 贩卖能开发水资源的科技",
+                    "(B) 以农产品为媒介进行交易",
+                    "(C) 主要透过电脑网路进行交易",
+                    "(D) 不需借由其他商品进行交易"
+                ],
+                answer: 1
+            }
+        ];
+
+        // ============================================================================
+        // 2. BẢNG QUY ĐỔI ĐIỂM CHUẨN TỪ HÌNH ẢNH CỦA NGƯỜI DÙNG (SCALE = 500 + 50 * θ)
+        // ============================================================================
+        const tocflTiers = [
+            { level: "Novice 1", cefr: "Chuẩn bị 1", zh: "准备级一级", minReading: 195, maxReading: 304, app: "Đánh giá bước đầu cho người mới học" },
+            { level: "Novice 2", cefr: "Chuẩn bị 2", zh: "准备级二级", minReading: 305, maxReading: 354, app: "Nền tảng lên thẳng Level 1" },
+            { level: "TOCFL 1", cefr: "A1", zh: "入门级", minReading: 355, maxReading: 449, app: "Du học Đài Loan Hệ 1+4, Hệ Ngôn ngữ" },
+            { level: "TOCFL 2", cefr: "A2", zh: "基础级", minReading: 450, maxReading: 489, app: "Xét chuyên ban, chuyển tiếp Đại học" },
+            { level: "TOCFL 3", cefr: "B1", zh: "进阶级", minReading: 490, maxReading: 569, app: "Hệ Đại học chính quy & Học bổng trường" },
+            { level: "TOCFL 4", cefr: "B2", zh: "高阶级", minReading: 570, maxReading: 609, app: "Học bổng MOE Đài Loan, Thạc sĩ/Tiến sĩ" },
+            { level: "TOCFL 5", cefr: "C1", zh: "流利级", minReading: 610, maxReading: 689, app: "Nghiên cứu chuyên sâu, doanh nghiệp cao cấp" },
+            { level: "TOCFL 6", cefr: "C2", zh: "精通级", minReading: 690, maxReading: 850, app: "Biên phiên dịch, giảng dạy & huy hiệu Band C" }
+        ];
+
+        // ============================================================================
+        // 3. BIẾN TRẠNG THÁI THUẬT TOÁN CAT (IRT 1PL / 2PL SIMPLIFIED)
+        // ============================================================================
+        let theta = 0.0;             // Năng lực khởi điểm (0.0 tương đương 500 điểm - Band B1)
+        let se = 1.2;                // Sai số chuẩn ban đầu (Standard Error)
+        let currentQuestion = null;
+        let selectedOption = null;
+        let questionCount = 0;
+        let correctCount = 0;
+        let usedQuestionIds = new Set();
+        let history = [];            // Lưu lịch sử từng câu để vẽ biểu đồ & tính toán MLE/EAP
+        let timerSeconds = 60 * 60;  // 60 phút
+        let timerInterval = null;
+
+        // Mở rộng ngân hàng câu hỏi bằng cách nhân bản biến thể thông minh nếu người dùng thi tới 40 câu
+        // để đảm bảo không bao giờ hết câu hỏi trong phạm vi độ khó
+        let activePool = [];
+
+        function buildQuestionPool() {
+            activePool = [...questionBank];
+            // Tạo thêm các biến thể từ bộ đề gốc với độ khó xê dịch nhẹ (±0.15) để đủ 50+ câu cho thuật toán CAT
+            questionBank.forEach((q, idx) => {
+                activePool.push({
+                    ...q,
+                    id: q.id + "_alt",
+                    b: Number((q.b + (idx % 2 === 0 ? 0.12 : -0.12)).toFixed(2))
+                });
+            });
+        }
+
+        // ============================================================================
+        // 4. HÀM TOÁN HỌC IRT (LÝ THUYẾT ỨNG ĐÁP CÂU HỎI)
+        // ============================================================================
+        // Xác suất trả lời đúng P(theta) theo mô hình Rasch / 2PL (a = 1.25)
+        function probCorrect(th, b, a = 1.25) {
+            return 1 / (1 + Math.exp(-a * (th - b)));
+        }
+
+        // Thông tin Fisher của câu hỏi I(theta)
+        function itemInformation(th, b, a = 1.25) {
+            const p = probCorrect(th, b, a);
+            return a * a * p * (1 - p);
+        }
+
+        // Cập nhật ước lượng năng lực Theta bằng phương pháp EAP (Expected A Posteriori)
+        // Kết hợp phân phối chuẩn tiên nghiệm N(0, 1.5^2) để ổn định ở những câu đầu
+        function updateAbilityEstimate() {
+            const step = 0.1;
+            let numerator = 0;
+            let denominator = 0;
+            let varianceNum = 0;
+
+            // Quét lưới theta từ -4.5 đến +4.5
+            for (let t = -4.5; t <= 4.5; t += step) {
+                // Prior N(0, 1.8)
+                let prior = Math.exp(-0.5 * Math.pow(t / 1.8, 2));
+                let likelihood = 1.0;
+
+                for (let item of history) {
+                    const p = probCorrect(t, item.b);
+                    likelihood *= item.isCorrect ? p : (1 - p);
+                }
+
+                const posterior = prior * likelihood;
+                numerator += t * posterior;
+                denominator += posterior;
+            }
+
+            theta = numerator / denominator;
+
+            // Tính Sai số chuẩn SE(theta) từ phương sai hậu nghiệm
+            for (let t = -4.5; t <= 4.5; t += step) {
+                let prior = Math.exp(-0.5 * Math.pow(t / 1.8, 2));
+                let likelihood = 1.0;
+                for (let item of history) {
+                    const p = probCorrect(t, item.b);
+                    likelihood *= item.isCorrect ? p : (1 - p);
+                }
+                const posterior = prior * likelihood;
+                varianceNum += Math.pow(t - theta, 2) * posterior;
+            }
+
+            se = Math.sqrt(varianceNum / denominator);
+        }
+
+        // Chọn câu hỏi tiếp theo có lượng thông tin Fisher lớn nhất (gần với theta hiện tại nhất)
+        function selectNextQuestion() {
+            let candidates = activePool.filter(q => !usedQuestionIds.has(q.id));
+            if (candidates.length === 0) return null;
+
+            // Sắp xếp theo khoảng cách |b - theta| nhỏ nhất (tối đa hóa Fisher Information)
+            candidates.sort((a, b) => Math.abs(a.b - theta) - Math.abs(b.b - theta));
+            
+            // Lấy ngẫu nhiên trong top 2 câu phù hợp nhất để tránh lặp rập
+            const topK = candidates.slice(0, Math.min(2, candidates.length));
+            return topK[Math.floor(Math.random() * topK.length)];
+        }
+
+        // ============================================================================
+        // 5. ĐIỀU KHIỂN LUỒNG THI & GIAO DIỆN
+        // ============================================================================
+        function startExam() {
+            buildQuestionPool();
+            const showTelemetry = document.getElementById('toggle-debug').checked;
+            document.getElementById('telemetry-bar').style.display = showTelemetry ? 'flex' : 'none';
+
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-exam').classList.remove('hidden');
+            document.getElementById('header-status').classList.remove('hidden');
+
+            startTimer();
+            loadNextQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam("Hết thời gian làm bài 60 phút.");
+                }
+                const mins = Math.floor(timerSeconds / 60);
+                const secs = timerSeconds % 60;
+                document.getElementById('timer').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function loadNextQuestion() {
+            // KIỂM TRA ĐIỀU KIỆN DỪNG CỦA THUẬT TOÁN CAT (GIỐNG THI THẬT Ở VIỆT NAM)
+            // 1. Tối thiểu phải làm 35 câu.
+            // 2. Từ câu 35 đến 40: Nếu sai số chuẩn SE <= 0.34 (máy đã đo chắc chắn band năng lực) -> DỪNG NGAY.
+            // 3. Tối đa 40 câu -> DỪNG.
+            if (questionCount >= 35 && se <= 0.34) {
+                finishExam(`Thuật toán CAT đã xác định chính xác năng lực ở câu số ${questionCount} (SE = ${se.toFixed(2)} ≤ 0.34) và tự động kết thúc.`);
+                return;
+            }
+            if (questionCount >= 40) {
+                finishExam("Bạn đã hoàn thành tối đa 40 câu hỏi của bài thi thích ứng CAT.");
+                return;
+            }
+
+            currentQuestion = selectNextQuestion();
+            if (!currentQuestion) {
+                finishExam("Đã hoàn thành toàn bộ ngân hàng câu hỏi.");
+                return;
+            }
+
+            usedQuestionIds.add(currentQuestion.id);
+            questionCount++;
+            selectedOption = null;
+
+            // Cập nhật Header & Telemetry
+            document.getElementById('q-counter').textContent = questionCount;
+            document.getElementById('q-num-display').textContent = questionCount;
+            document.getElementById('btn-submit').disabled = true;
+
+            const scaleScore = Math.round(500 + 50 * theta);
+            document.getElementById('tel-diff').textContent = (currentQuestion.b >= 0 ? "+" : "") + currentQuestion.b.toFixed(2);
+            document.getElementById('tel-band').textContent = `Band ${currentQuestion.band}`;
+            document.getElementById('tel-theta').textContent = (theta >= 0 ? "+" : "") + theta.toFixed(2);
+            document.getElementById('tel-score').textContent = scaleScore;
+            document.getElementById('tel-se').textContent = se.toFixed(2);
+
+            // Render Nội dung câu hỏi
+            document.getElementById('q-type-badge').textContent = currentQuestion.type;
+            document.getElementById('q-source-badge').textContent = `Độ khó IRT: ${currentQuestion.b} (Mức ${currentQuestion.band})`;
+            document.getElementById('passage-content').innerHTML = currentQuestion.passage;
+            document.getElementById('question-text').textContent = currentQuestion.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition duration-150 flex items-center space-x-3 zh-text text-lg font-medium text-slate-800`;
+                btn.onclick = () => selectOption(index, btn);
+                
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs font-sans font-bold text-slate-500 option-circle shrink-0">
+                        ${['A', 'B', 'C', 'D'][index]}
+                    </span>
+                    <span>${optText.replace(/^\([A-D]\)\s*/, '')}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, btnElement) {
+            selectedOption = index;
+            document.getElementById('btn-submit').disabled = false;
+
+            // Reset style tất cả nút
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-200');
+                btn.classList.add('border-slate-200');
+                const circle = btn.querySelector('.option-circle');
+                circle.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+                circle.classList.add('border-slate-300', 'text-slate-500');
+            });
+
+            // Highlight nút đang chọn
+            btnElement.classList.remove('border-slate-200');
+            btnElement.classList.add('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-200');
+            const activeCircle = btnElement.querySelector('.option-circle');
+            activeCircle.classList.remove('border-slate-300', 'text-slate-500');
+            activeCircle.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+        }
+
+        function submitAnswer() {
+            if (selectedOption === null) return;
+
+            const isCorrect = (selectedOption === currentQuestion.answer);
+            if (isCorrect) correctCount++;
+
+            history.push({
+                step: questionCount,
+                b: currentQuestion.b,
+                band: currentQuestion.band,
+                isCorrect: isCorrect,
+                thetaBefore: theta
+            });
+
+            // Cập nhật lại năng lực Theta sau câu trả lời này
+            updateAbilityEstimate();
+            history[history.length - 1].thetaAfter = theta;
+
+            // Chuyển sang câu tiếp theo
+            loadNextQuestion();
+        }
+
+        // ============================================================================
+        // 6. TÍNH ĐIỂM CUỐI CÙNG & VẼ BIỂU ĐỒ BÁO CÁO
+        // ============================================================================
+        function finishExam(reason) {
+            clearInterval(timerInterval);
+            document.getElementById('screen-exam').classList.add('hidden');
+            document.getElementById('header-status').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            document.getElementById('stop-reason-badge').textContent = reason;
+
+            // Công thức Scale = 500 + 50 * theta (Giới hạn trong khoảng 150 - 750)
+            let finalScaleScore = Math.round(500 + 50 * theta);
+            finalScaleScore = Math.max(150, Math.min(750, finalScaleScore));
+
+            // Xác định Cấp độ TOCFL dựa trên bảng quy đổi
+            let achievedTier = tocflTiers[0];
+            for (let i = tocflTiers.length - 1; i >= 0; i--) {
+                if (finalScaleScore >= tocflTiers[i].minReading) {
+                    achievedTier = tocflTiers[i];
+                    break;
+                }
+            }
+
+            document.getElementById('res-scale-score').textContent = finalScaleScore;
+            document.getElementById('res-theta').textContent = (theta >= 0 ? "+" : "") + theta.toFixed(2);
+            document.getElementById('res-level-name').textContent = `${achievedTier.level} (${achievedTier.cefr})`;
+            document.getElementById('res-zh-name').textContent = achievedTier.zh;
+            document.getElementById('res-application').textContent = achievedTier.app;
+
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-total').textContent = questionCount;
+            const acc = questionCount > 0 ? ((correctCount / questionCount) * 100).toFixed(1) : 0;
+            document.getElementById('res-accuracy').textContent = `${acc}%`;
+
+            renderReferenceTable(achievedTier.level);
+            renderTrajectoryChart();
+        }
+
+        function renderReferenceTable(achievedLevel) {
+            const tbody = document.getElementById('reference-table-body');
+            tbody.innerHTML = '';
+
+            tocflTiers.forEach(tier => {
+                const isCurrent = tier.level === achievedLevel;
+                const tr = document.createElement('tr');
+                tr.className = isCurrent ? 'bg-blue-100/80 font-bold text-blue-950' : 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="p-2.5">${tier.level} ${isCurrent ? '<span class="ml-1 bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded">Bạn</span>' : ''}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs">${tier.cefr}</span></td>
+                    <td class="p-2.5 zh-text">${tier.zh}</td>
+                    <td class="p-2.5 font-mono font-semibold text-blue-800">${tier.minReading} điểm</td>
+                    <td class="p-2.5 text-slate-600">${tier.app}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderTrajectoryChart() {
+            const svg = document.getElementById('trajectory-chart');
+            if (history.length === 0) return;
+
+            const width = 600;
+            const height = 200;
+            const padLeft = 40;
+            const padRight = 20;
+            const padTop = 20;
+            const padBottom = 30;
+
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            // Trục Y: Theta từ -4 đến +4
+            const minY = -4;
+            const maxY = 4;
+            const mapY = (val) => padTop + plotH - ((val - minY) / (maxY - minY)) * plotH;
+            const mapX = (idx) => padLeft + (idx / Math.max(1, history.length - 1)) * plotW;
+
+            let svgHTML = '';
+
+            // Vẽ các đường lưới ngang (Band A, B, C)
+            const gridLevels = [
+                { val: 3, label: "C2 (+3)" },
+                { val: 2, label: "C1 (+2)" },
+                { val: 1, label: "B2 (+1)" },
+                { val: 0, label: "B1 (0)" },
+                { val: -1, label: "A2 (-1)" },
+                { val: -2, label: "A1 (-2)" }
+            ];
+
+            gridLevels.forEach(g => {
+                const y = mapY(g.val);
+                svgHTML += `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4" />`;
+                svgHTML += `<text x="5" y="${y + 4}" font-size="10" fill="#64748b">${g.label}</text>`;
+            });
+
+            // Đường nối quỹ đạo Theta
+            let pathD = '';
+            history.forEach((item, i) => {
+                const x = mapX(i);
+                const y = mapY(Math.max(minY, Math.min(maxY, item.thetaAfter)));
+                pathD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+            });
+
+            svgHTML += `<path d="${pathD}" fill="none" stroke="#2563eb" stroke-width="2.5" />`;
+
+            // Vẽ các điểm câu hỏi (Xanh lá = Đúng, Đỏ = Sai)
+            history.forEach((item, i) => {
+                const x = mapX(i);
+                const y = mapY(Math.max(minY, Math.min(maxY, item.thetaAfter)));
+                const color = item.isCorrect ? '#10b981' : '#f43f5e';
+                svgHTML += `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="#ffffff" stroke-width="1.5" />`;
+                
+                if (i % 5 === 0 || i === history.length - 1) {
+                    svgHTML += `<text x="${x - 5}" y="${height - 8}" font-size="10" fill="#475569">C${item.step}</text>`;
+                }
+            });
+
+            svg.innerHTML = svgHTML;
+        }
+    </script>
+</body>
+</html>
